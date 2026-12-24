@@ -4,7 +4,7 @@ export const content = {
   headline: { before: "I work for", struck: "bitcoin", after: "Bitcoin" },
   subline: "(the network, not just the unit)",
   contactHeading: "Like what you see?",
-  notFound: "You are lost as nocoiners",
+  notFound: { heading: "404", body: "You are lost as nocoiners" },
   links: [
     { label: "Twitter", url: "https://x.com/design_sats" },
     { label: "GitHub", url: "https://github.com/designsats" },

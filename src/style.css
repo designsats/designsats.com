@@ -116,6 +116,20 @@ h3 {
   backdrop-filter: blur(12px);
 }
 
+/* Only on sub-pages; it keeps its column on the index so the name stays centred. */
+.site-header .back {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+body:not(.sub-page) .site-header .back {
+  visibility: hidden;
+}
+
 .logo {
   grid-column: 2;
   font-size: 16px;
@@ -142,6 +156,10 @@ h3 {
 
 @media (max-width: 700px) {
   .site-header nav {
+    display: none;
+  }
+
+  .back-label {
     display: none;
   }
 }
@@ -407,6 +425,16 @@ h3 {
   font-weight: 700;
   line-height: 1.1;
   text-wrap: balance;
+}
+
+.not-found {
+  margin: 0;
+  padding-block: 100px;
+}
+
+.not-found p {
+  margin: 0;
+  font-size: 17px;
 }
 
 .meta {

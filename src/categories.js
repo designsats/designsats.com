@@ -22,7 +22,25 @@ const SITES = {
   12020955: "https://gaspuchov.sk",
   7775195: "https://rozak.sk",
   6697120: "https://byvaniefim.sk",
+  27661530: "https://x.com/FBCEglobal",
+  26905671: "https://x.com/SHCompute",
+  27449913: "https://www.btcsessions.ca/",
+  25551124: "https://www.btcsessions.ca/",
+  26520915: "https://x.com/BitcoinCoast_sv",
+  25722184: "https://x.com/SchellingP21",
+  26527273: "https://x.com/EconomiaBtc",
+  24206697: "https://x.com/EconomiaBtc",
+  23985161: "https://x.com/EconomiaBtc",
+  23349996: "https://x.com/vbtc_club",
+  23182344: "https://x.com/BitcoinVicFalls",
+  23259244: "https://x.com/BitcoinBerlinSV",
+  23087423: "https://x.com/BitcoinBerlinSV",
 };
+
+// Shot ids left off the site; their pages show the not-found page.
+export const HIDDEN = new Set([
+  6697120, // ByvanieFim.sk
+]);
 
 // Shot id → its URL path, where the title doesn't shorten well on its own.
 const PATH_OVERRIDES = {

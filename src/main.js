@@ -1,5 +1,5 @@
 import { content } from "./content.js";
-import { CATEGORIES, MONEY, GROUPS, classify, assignPaths } from "./categories.js";
+import { CATEGORIES, MONEY, GROUPS, HIDDEN, classify, assignPaths } from "./categories.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -184,9 +184,10 @@ function yearSpan(list) {
   return from === to ? `${from}` : `${from}–${to}`;
 }
 
-const siteName = (url) => new URL(url).hostname.replace(/^www\./, "");
-
-const backLink = `<a class="back" href="/#work" data-back>← All work</a>`;
+const siteName = (url) => {
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  return host === "x.com" || host === "twitter.com" ? "Twitter" : host;
+};
 
 function renderShot(shot) {
   if (!shot) return renderNotFound();
@@ -199,7 +200,6 @@ function renderShot(shot) {
   const groups = GROUPS.filter((g) => shot.categories.includes(g.name));
   app.innerHTML = `
     <article class="page wrap">
-      ${backLink}
       <header class="page-head">
         <h1>${esc(shot.title)}</h1>
         <p class="meta">
@@ -225,7 +225,6 @@ function renderGroup(group) {
   document.title = `${group.name} — ${content.name}`;
   app.innerHTML = `
     <article class="page wrap">
-      ${backLink}
       <header class="page-head">
         <h1>${esc(group.name)}</h1>
         <p class="meta">${members.length} shots · ${yearSpan(members)}${
@@ -253,8 +252,10 @@ function renderNotFound() {
   document.title = `Not found — ${content.name}`;
   app.innerHTML = `
     <article class="page wrap">
-      ${backLink}
-      <header class="page-head"><h1>${esc(content.notFound)}</h1></header>
+      <header class="page-head not-found">
+        <h1>${esc(content.notFound.heading)}</h1>
+        <p>${esc(content.notFound.body)}</p>
+      </header>
     </article>
     ${contactSection()}`;
 }
@@ -352,7 +353,7 @@ paintNoise();
 fetch("/shots.json")
   .then((r) => r.json())
   .then((data) => {
-    shots = assignPaths(data.map(classify));
+    shots = assignPaths(data.filter((s) => !HIDDEN.has(s.id)).map(classify));
     route();
     scrollToHashOr(0);
   });
