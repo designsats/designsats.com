@@ -256,22 +256,6 @@ body:not(.sub-page) .site-header .back {
   outline-offset: 4px;
 }
 
-.group-links {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.group-links:empty {
-  display: none;
-}
-
-.group-links a {
-  color: var(--fg);
-  text-underline-offset: 4px;
-  margin-right: 24px;
-}
-
 /* Grid */
 .grid {
   list-style: none;
@@ -494,16 +478,6 @@ body:not(.sub-page) .site-header .back {
   margin: 0 0 24px;
   font-size: clamp(22px, 2.4vw, 32px);
   font-weight: 400;
-}
-
-.group-shot h2 a {
-  text-decoration: none;
-}
-
-.group-shot h2 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1px;
 }
 
 /* Footer */

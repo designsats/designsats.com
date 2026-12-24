@@ -4,10 +4,9 @@
 export const CATEGORIES = ["Blink", "Adopting Bitcoin", "Logos & Brand", "Web", "Mobile", "Print"];
 export const MONEY = ["Bitcoin", "Fiat"];
 
-// Categories that also get one page with all their shots together.
-// With `whole`, the group is one project: its shots open the group page, not their own.
+// Categories that are one project each: their shots open one page with all of them together.
 export const GROUPS = [
-  { name: "Blink", slug: "blink", whole: true, site: "https://blink.sv" },
+  { name: "Blink", slug: "blink", site: "https://blink.sv" },
   { name: "Adopting Bitcoin", slug: "adopting-bitcoin", site: "https://adoptingbitcoin.org" },
 ];
 
@@ -108,6 +107,7 @@ const BITCOIN = /bitcoin|bitocin|bicoin|\bbtc|lightning|\bln|sats|blink|nostr|co
 // Shot id → categories, replacing what the rules found.
 const CATEGORY_OVERRIDES = {
   16655924: ["Logos & Brand"], // LNmarkets.com — trading platform logo
+  7775195: ["Web"], // Rozak.sk — "presentation" is a website, not print
 };
 
 // Shot id → categories added to what the rules found.

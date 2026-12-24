@@ -67,10 +67,6 @@ function applyFilter() {
   const visible = new Set(pool.filter((s) => matches(s)).map((s) => s.id));
   $$(".grid .item").forEach((li) => (li.hidden = !visible.has(li.dataset.id)));
   $(".empty").hidden = visible.size > 0;
-  const groups = GROUPS.filter((g) => selected.has(g.name));
-  $(".group-links").innerHTML = groups
-    .map((g) => `<a href="/${g.slug}">See ${esc(g.name)} as one page →</a>`)
-    .join("");
   renderChips();
   writeUrl();
 }
@@ -100,10 +96,10 @@ function readUrl() {
   FILTERS.filter((f) => wanted.includes(slug(f))).forEach((f) => selected.add(f));
 }
 
-const wholeGroup = (shot) => GROUPS.find((g) => g.whole && shot.categories.includes(g.name));
+const groupOf = (shot) => GROUPS.find((g) => shot.categories.includes(g.name));
 
 function shotHref(s) {
-  const group = wholeGroup(s);
+  const group = groupOf(s);
   return group ? `/${group.slug}` : `/${s.path}`;
 }
 
@@ -123,7 +119,6 @@ function workSection(list, extraClass = "") {
     <section id="work" class="wrap ${extraClass}">
       <div class="filters">
         <div class="chips" role="group" aria-label="Filter work"></div>
-        <p class="group-links"></p>
       </div>
       <ul class="grid">${list.map(card).join("")}</ul>
       <p class="empty" hidden>Nothing matches these filters.</p>
@@ -195,13 +190,12 @@ const siteName = (url) => {
 
 function renderShot(shot) {
   if (!shot) return renderNotFound();
-  const whole = wholeGroup(shot);
-  if (whole) {
-    history.replaceState(history.state, "", `/${whole.slug}`);
-    return renderGroup(whole);
+  const group = groupOf(shot);
+  if (group) {
+    history.replaceState(history.state, "", `/${group.slug}`);
+    return renderGroup(group);
   }
   document.title = `${shot.title} — ${content.name}`;
-  const groups = GROUPS.filter((g) => shot.categories.includes(g.name));
   app.innerHTML = `
     <article class="page wrap">
       <header class="page-head">
@@ -210,12 +204,6 @@ function renderShot(shot) {
           ${[esc(shot.categories.join(", ")), shot.year].filter(Boolean).join(" · ")}${shot.site ? " ·" : ""}
           ${shot.site ? `<a href="${esc(shot.site)}" target="_blank" rel="noopener">${esc(siteName(shot.site))} ↗</a>` : ""}
         </p>
-        ${groups
-          .map((g) => {
-            const n = shots.filter((s) => s.categories.includes(g.name)).length;
-            return `<p class="meta"><a href="/${g.slug}">Part of ${esc(g.name)} — see all ${n} shots →</a></p>`;
-          })
-          .join("")}
       </header>
       <div class="blocks">${renderBlocks(shot, true)}</div>
     </article>
@@ -241,7 +229,7 @@ function renderGroup(group) {
         .map(
           (s, i) => `
         <section class="group-shot">
-          <h2>${group.whole ? esc(s.title) : `<a href="/${esc(s.path)}">${esc(s.title)}</a>`}</h2>
+          <h2>${esc(s.title)}</h2>
           <div class="blocks">${renderBlocks(s, i === 0)}</div>
         </section>`,
         )
