@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "scrape": "python3 -I scripts/scrape.py public 3"
+    "scrape": "python3 -I scripts/scrape.py",
+    "optimize": "python3 -I scripts/optimize.py"
   },
   "devDependencies": {
+    "@fontsource/averia-libre": "^5.3.1",
+    "@fontsource/red-hat-mono": "^5.3.1",
     "vite": "^6.3.5"
   }
 }

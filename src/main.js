@@ -1,5 +1,6 @@
 import { content } from "./content.js";
-import { CATEGORIES, MONEY, GROUPS, HIDDEN, classify, assignPaths, mergeShots } from "./categories.js";
+import { CATEGORIES, MONEY, GROUPS, loadShots } from "./categories.js";
+import raw from "./shots.json";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -10,7 +11,7 @@ const esc = (s) =>
 
 const BTC_LOGO = `<svg class="dot" viewBox="0 0 64 64" aria-hidden="true"><path fill="#f7931a" d="M63.04 39.741c-4.274 17.143-21.638 27.575-38.783 23.301C7.12 58.768-3.313 41.404.962 24.262 5.234 7.117 22.597-3.317 39.737.957c17.144 4.274 27.576 21.64 23.302 38.784z"/><path fill="#fff" d="M46.11 27.441c.636-4.258-2.606-6.547-7.039-8.074l1.438-5.768-3.512-.875-1.4 5.616c-.922-.23-1.87-.447-2.812-.662l1.41-5.653-3.509-.875-1.439 5.766c-.764-.174-1.514-.346-2.242-.527l.004-.018-4.842-1.209-.934 3.75s2.605.597 2.55.634c1.422.355 1.68 1.296 1.636 2.042l-1.638 6.571c.098.025.225.061.365.117l-.37-.092-2.297 9.205c-.174.432-.615 1.08-1.609.834.035.051-2.552-.637-2.552-.637l-1.743 4.02 4.57 1.139c.85.213 1.683.436 2.502.646l-1.453 5.835 3.507.875 1.44-5.772c.957.26 1.887.5 2.797.726L27.504 50.8l3.511.875 1.453-5.823c5.987 1.133 10.49.676 12.383-4.738 1.527-4.36-.075-6.875-3.225-8.516 2.294-.531 4.022-2.04 4.483-5.157zM38.087 38.69c-1.086 4.36-8.426 2.004-10.807 1.412l1.928-7.729c2.38.594 10.011 1.77 8.88 6.317zm1.085-11.312c-.99 3.966-7.1 1.951-9.083 1.457l1.748-7.01c1.983.494 8.367 1.416 7.335 5.553z"/></svg>`;
 
-let shots = [];
+const shots = loadShots(raw);
 // The shots in the grid on the current page: all of them on the index, the rest elsewhere.
 let pool = [];
 
@@ -110,7 +111,8 @@ function card(s) {
   return `
     <li class="item" data-id="${s.id}" style="view-transition-name: shot-${s.id}">
       <a class="card" href="${esc(shotHref(s))}" aria-label="${esc(s.title)}">
-        <img src="/${s.cover}" alt="" loading="lazy" decoding="async" />
+        <img src="/${s.thumbs[0].src}" srcset="${s.thumbs.map((t) => `/${t.src} ${t.width}w`).join(", ")}"
+          sizes="(max-width: 700px) 100vw, min(50vw, 680px)" alt="" loading="lazy" decoding="async" />
       </a>
     </li>`;
 }
@@ -167,13 +169,15 @@ function renderIndex() {
 
 /* ---------- Shot & group pages ---------- */
 
-function renderBlocks(shot) {
-  const blocks = shot.blocks.length ? shot.blocks : [{ type: "image", src: shot.cover }];
-  return blocks
+// The page's first image is above the fold: it loads straight away, the rest on scroll.
+function renderBlocks(shot, first = false) {
+  return shot.blocks
     .map((b, i) => {
       if (b.type === "text") return `<div class="text">${b.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
       if (b.type === "video") return `<video src="/${b.src}" autoplay muted loop playsinline></video>`;
-      return `<img src="/${b.src}" alt="${i === 0 ? esc(shot.title) : ""}" loading="lazy" decoding="async" />`;
+      const size = b.width ? `width="${b.width}" height="${b.height}"` : "";
+      const load = first && i === shot.blocks.findIndex((x) => x.type !== "text") ? 'fetchpriority="high"' : 'loading="lazy"';
+      return `<img src="/${b.src}" alt="${i === 0 ? esc(shot.title) : ""}" ${size} ${load} decoding="async" />`;
     })
     .join("");
 }
@@ -213,7 +217,7 @@ function renderShot(shot) {
           })
           .join("")}
       </header>
-      <div class="blocks">${renderBlocks(shot)}</div>
+      <div class="blocks">${renderBlocks(shot, true)}</div>
     </article>
     ${moreWork([shot])}
     ${contactSection()}`;
@@ -235,10 +239,10 @@ function renderGroup(group) {
       </header>
       ${members
         .map(
-          (s) => `
+          (s, i) => `
         <section class="group-shot">
           <h2>${group.whole ? esc(s.title) : `<a href="/${esc(s.path)}">${esc(s.title)}</a>`}</h2>
-          <div class="blocks">${renderBlocks(s)}</div>
+          <div class="blocks">${renderBlocks(s, i === 0)}</div>
         </section>`,
         )
         .join("")}
@@ -350,10 +354,5 @@ $$("[data-name]").forEach((n) => (n.textContent = content.name));
 $("[data-year]").textContent = new Date().getFullYear();
 history.scrollRestoration = "manual";
 paintNoise();
-fetch("/shots.json")
-  .then((r) => r.json())
-  .then((data) => {
-    shots = assignPaths(mergeShots(data.filter((s) => !HIDDEN.has(s.id))).map(classify));
-    route();
-    scrollToHashOr(0);
-  });
+route();
+scrollToHashOr(0);

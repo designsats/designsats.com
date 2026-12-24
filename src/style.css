@@ -1,3 +1,9 @@
+/* Self-hosted, Latin only; no request to another server before the page can paint. */
+@import "@fontsource/averia-libre/latin-400.css";
+@import "@fontsource/averia-libre/latin-700.css";
+@import "@fontsource/red-hat-mono/latin-400.css";
+@import "@fontsource/red-hat-mono/latin-700.css";
+
 :root {
   --bg: #1f1c1c;
   --fg: #ffffff;
@@ -45,7 +51,6 @@ body::-webkit-scrollbar-track-piece {
 
 body::-webkit-scrollbar-thumb {
   background: #555;
-  width: 8px;
   border-radius: 4px;
 }
 
@@ -75,8 +80,7 @@ h3 {
   padding-inline: var(--gutter);
 }
 
-/* Animated grain over everything; clicks pass through. */
-/* Behind everything but the page background, so it never covers the work. */
+/* Animated grain behind everything but the page background; clicks pass through. */
 .noise {
   position: fixed;
   inset: -100px;

@@ -1,4 +1,4 @@
-"""Scrape Dribbble shots into public/shots.json and public/media/<id>/.
+"""Scrape Dribbble shots into src/shots.json and public/media/<id>/, then optimize them.
 
 Usage: python3 -I scripts/scrape.py   (run from the project root)
 
@@ -134,6 +134,7 @@ def main():
         shots.append({k: v for k, v in s.items() if k != "cover_src"} |
                      {"cover": f"media/{s['id']}/cover.webp", "blocks": content,
                       "posted": posted.group(1) if posted else ""})
-    (PUBLIC / "shots.json").write_text(json.dumps(shots, indent=2, ensure_ascii=False))
+    (ROOT / "src" / "shots.json").write_text(json.dumps(shots, indent=2, ensure_ascii=False))
+    subprocess.run([sys.executable, "-I", ROOT / "scripts" / "optimize.py"], check=True)
 
 main()

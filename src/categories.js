@@ -38,7 +38,7 @@ const SITES = {
 };
 
 // Shot ids left off the site; their pages show the not-found page.
-export const HIDDEN = new Set([
+const HIDDEN = new Set([
   6697120, // ByvanieFim.sk
 ]);
 
@@ -50,16 +50,14 @@ const MERGES = {
 
 const label = (text, shot) => ({ type: "text", paragraphs: [`${text} · ${shot.posted.slice(-4)}`] });
 
-export function mergeShots(shots) {
+function mergeShots(shots) {
   const byId = new Map(shots.map((s) => [Number(s.id), s]));
   const folded = new Set(Object.values(MERGES));
   return shots
     .filter((s) => !folded.has(Number(s.id)))
     .map((s) => {
       const old = byId.get(MERGES[s.id]);
-      if (!old) return s;
-      const blocks = (shot) => (shot.blocks.length ? shot.blocks : [{ type: "image", src: shot.cover }]);
-      return { ...s, blocks: [label("New", s), ...blocks(s), label("Old", old), ...blocks(old)] };
+      return old ? { ...s, blocks: [label("New", s), ...s.blocks, label("Old", old), ...old.blocks] } : s;
     });
 }
 
@@ -78,7 +76,7 @@ const PATH_OVERRIDES = {
 // Short paths like /logos-2019: the title up to " - ", made URL-safe and unique.
 const RESERVED = new Set([...GROUPS.map((g) => g.slug), "shots", "media", "src"]);
 
-export function assignPaths(shots) {
+function assignPaths(shots) {
   const taken = new Set(RESERVED);
   return shots.map((shot) => {
     const base =
@@ -136,7 +134,7 @@ const MONEY_OVERRIDES = {
 const tidyTitle = (title) =>
   title.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
 
-export function classify(raw) {
+function classify(raw) {
   const shot = { ...raw, title: TITLE_OVERRIDES[raw.id] ?? tidyTitle(raw.title) };
   let categories = CATEGORY_OVERRIDES[shot.id];
   if (!categories) {
@@ -152,3 +150,10 @@ export function classify(raw) {
   const year = (shot.posted || "").slice(-4);
   return { ...shot, categories, money, site, year };
 }
+
+// A shot with no content blocks shows its cover instead.
+const withBlocks = (shot) => (shot.blocks.length ? shot : { ...shot, blocks: [{ type: "image", src: shot.cover }] });
+
+// Raw scraped shots → what the site shows, in order.
+export const loadShots = (raw) =>
+  assignPaths(mergeShots(raw.filter((s) => !HIDDEN.has(Number(s.id))).map(withBlocks)).map(classify));
