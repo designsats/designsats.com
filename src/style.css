@@ -1,0 +1,497 @@
+:root {
+  --bg: #1f1c1c;
+  --fg: #ffffff;
+  --muted: #9a9494;
+  --line: #352f2f;
+  --tile: #292525;
+  --gutter: clamp(16px, 4vw, 48px);
+  --serif: "Averia Libre", ui-serif, Georgia, serif;
+  --mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.55 var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: #fff;
+  color: #000;
+}
+
+body::-webkit-scrollbar {
+  width: 8px;
+}
+
+body::-webkit-scrollbar-track-piece {
+  background: #000;
+}
+
+body::-webkit-scrollbar-thumb {
+  background: #555;
+  width: 8px;
+  border-radius: 4px;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+}
+
+.wrap {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+/* Animated grain over everything; clicks pass through. */
+/* Behind everything but the page background, so it never covers the work. */
+.noise {
+  position: fixed;
+  inset: -100px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-size: 320px 320px;
+  image-rendering: pixelated;
+  animation: grain 0.8s steps(8) infinite;
+  will-change: transform;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-40px, 25px); }
+  25% { transform: translate(30px, -45px); }
+  37% { transform: translate(-60px, -15px); }
+  50% { transform: translate(55px, 40px); }
+  62% { transform: translate(-20px, 60px); }
+  75% { transform: translate(45px, -10px); }
+  87% { transform: translate(-35px, -55px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Header */
+/* Three columns so the name sits in the true centre whatever the nav's width. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  grid-column: 2;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header nav {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 24px;
+}
+
+.site-header nav a {
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.site-header nav a:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 700px) {
+  .site-header nav {
+    display: none;
+  }
+}
+
+/* Hero */
+.hero {
+  padding-block: clamp(80px, 18vh, 200px);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(68px, 12vw, 176px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.hero h1 s {
+  text-decoration-thickness: 0.07em;
+}
+
+/* The Bitcoin logo stands in for the full stop, so it never wraps away from the word. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.24em;
+  height: 0.24em;
+  margin-left: 0.05em;
+  vertical-align: baseline;
+}
+
+.subline {
+  margin: clamp(16px, 2vw, 28px) 0 0;
+  font-size: clamp(15px, 1.4vw, 20px);
+  opacity: 0.85;
+}
+
+/* Filters */
+.filters {
+  padding: 20px 0 40px;
+  border-top: 1px solid var(--line);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.chip {
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+/* Room for two digits, so counts changing with the filters never shift the row. */
+.chip sup {
+  display: inline-block;
+  min-width: 2ch;
+  font-size: 11px;
+  margin-left: 3px;
+  text-align: left;
+}
+
+.chip:hover:not(:disabled),
+.chip[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+.chip[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+.chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chip:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.group-links {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.group-links:empty {
+  display: none;
+}
+
+.group-links a {
+  color: var(--fg);
+  text-underline-offset: 4px;
+  margin-right: 24px;
+}
+
+/* Grid */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 96px;
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.item[hidden] {
+  display: none;
+}
+
+.item.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.item.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+.card {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--tile);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1);
+  transition:
+    filter 0.45s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card:hover img,
+.card:focus-visible img {
+  filter: none;
+  transform: scale(1.03);
+}
+
+.card:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.empty {
+  padding: 64px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* About & contact */
+.about {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+}
+
+#contact,
+.more-work {
+  margin-top: clamp(96px, 16vh, 200px);
+}
+
+.about h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  font-family: var(--serif);
+}
+
+.links a {
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.links a:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 700px) {
+  .about {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .links {
+    justify-content: center;
+  }
+}
+
+/* Sub-pages keep their content narrower than the index grid. */
+.sub-page #app .wrap {
+  max-width: calc(1200px + 2 * var(--gutter));
+}
+
+/* Shot & group pages */
+.page {
+  padding-top: 32px;
+}
+
+.back {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.back:hover {
+  color: var(--fg);
+}
+
+.page-head {
+  max-width: 900px;
+  margin: clamp(40px, 8vh, 96px) 0 clamp(32px, 5vh, 64px);
+}
+
+.page-head h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.meta {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.meta a {
+  color: var(--fg);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.blocks {
+  display: grid;
+  gap: 24px;
+}
+
+.blocks img,
+.blocks video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--tile);
+}
+
+.blocks .text {
+  max-width: 64ch;
+  padding-block: 16px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.blocks .text p {
+  margin: 0 0 1em;
+}
+
+.group-shot + .group-shot {
+  margin-top: clamp(80px, 12vh, 140px);
+}
+
+.group-shot h2 {
+  margin: 0 0 24px;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 400;
+}
+
+.group-shot h2 a {
+  text-decoration: none;
+}
+
+.group-shot h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+/* Footer */
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 96px;
+  padding-bottom: 40px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.site-footer a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .noise {
+    animation: none;
+  }
+
+  .card img {
+    transition: none;
+  }
+}
