@@ -13,7 +13,6 @@ export const GROUPS = [
 
 // Shot id → the live site of the project, when there is one. Group sites cover their shots.
 const SITES = {
-  25248377: "https://travelwithbitcoin.com",
   24728412: "https://bitcoinbeach.com",
   23923506: "https://mostro.network",
   20969068: "https://1ml.com",

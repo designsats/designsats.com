@@ -207,7 +207,7 @@ function renderShot(shot) {
       <header class="page-head">
         <h1>${esc(shot.title)}</h1>
         <p class="meta">
-          ${[esc(shot.categories.join(", ")), shot.money, shot.year].filter(Boolean).join(" · ")}${shot.site ? " ·" : ""}
+          ${[esc(shot.categories.join(", ")), shot.year].filter(Boolean).join(" · ")}${shot.site ? " ·" : ""}
           ${shot.site ? `<a href="${esc(shot.site)}" target="_blank" rel="noopener">${esc(siteName(shot.site))} ↗</a>` : ""}
         </p>
         ${groups
