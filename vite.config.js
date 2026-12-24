@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
-import { GROUPS, assignPaths, classify } from "./src/categories.js";
+import { GROUPS, assignPaths, classify, mergeShots } from "./src/categories.js";
 
 // The site routes in the browser; give every route its own index.html so
 // /<path> and the group pages also load directly on a static host.
@@ -14,7 +14,7 @@ const staticRoutes = {
   },
   closeBundle() {
     const html = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-    const shots = assignPaths(JSON.parse(fs.readFileSync("public/shots.json", "utf8")).map(classify));
+    const shots = assignPaths(mergeShots(JSON.parse(fs.readFileSync("public/shots.json", "utf8"))).map(classify));
     const routes = [...shots.map((s) => s.path), ...GROUPS.map((g) => g.slug)];
     for (const route of routes) {
       fs.mkdirSync(path.join(dist, route), { recursive: true });

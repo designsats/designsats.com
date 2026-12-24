@@ -1,5 +1,5 @@
 import { content } from "./content.js";
-import { CATEGORIES, MONEY, GROUPS, HIDDEN, classify, assignPaths } from "./categories.js";
+import { CATEGORIES, MONEY, GROUPS, HIDDEN, classify, assignPaths, mergeShots } from "./categories.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -353,7 +353,7 @@ paintNoise();
 fetch("/shots.json")
   .then((r) => r.json())
   .then((data) => {
-    shots = assignPaths(data.filter((s) => !HIDDEN.has(s.id)).map(classify));
+    shots = assignPaths(mergeShots(data.filter((s) => !HIDDEN.has(s.id))).map(classify));
     route();
     scrollToHashOr(0);
   });

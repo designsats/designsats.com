@@ -42,6 +42,27 @@ export const HIDDEN = new Set([
   6697120, // ByvanieFim.sk
 ]);
 
+// New shot id → old shot id of the same project. The old one folds into the new
+// one's page, below it, and loses its own page.
+const MERGES = {
+  26905761: 23621416, // The Standard: logo design (new) ← logo for airbnb for bitcoiners (old)
+};
+
+const label = (text, shot) => ({ type: "text", paragraphs: [`${text} · ${shot.posted.slice(-4)}`] });
+
+export function mergeShots(shots) {
+  const byId = new Map(shots.map((s) => [Number(s.id), s]));
+  const folded = new Set(Object.values(MERGES));
+  return shots
+    .filter((s) => !folded.has(Number(s.id)))
+    .map((s) => {
+      const old = byId.get(MERGES[s.id]);
+      if (!old) return s;
+      const blocks = (shot) => (shot.blocks.length ? shot.blocks : [{ type: "image", src: shot.cover }]);
+      return { ...s, blocks: [label("New", s), ...blocks(s), label("Old", old), ...blocks(old)] };
+    });
+}
+
 // Shot id → its URL path, where the title doesn't shorten well on its own.
 const PATH_OVERRIDES = {
   27955308: "blink-send-flow-redesign",
